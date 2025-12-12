@@ -1,0 +1,29 @@
+
+
+## Project Setup
+
+```bash
+cd stock-sentiment-app
+```
+
+### Create a virtual environment
+```bash
+python -m venv venv
+```
+
+### Activate the virtual environment
+```bash
+source venv/bin/activate
+```
+
+## Project Structure
+```bash
+stock-sentiment-app/
+├── app.py                          # Your Streamlit app
+├── finbert_final_for_deployment/   # Your model folder (from Colab)
+│   ├── config.json
+│   ├── pytorch_model.bin
+│   ├── tokenizer_config.json
+│   └── vocab.txt
+└── requirements.txt                # For deployment later
+```
