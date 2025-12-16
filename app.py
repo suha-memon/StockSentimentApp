@@ -365,16 +365,6 @@ def main():
                 "[Get a free API key](https://www.alphavantage.co/support/#api-key)")
 
         st.markdown("---")
-
-        num_articles = st.slider(
-            "Number of articles to analyze",
-            min_value=5,
-            max_value=50,
-            value=20,
-            step=5
-        )
-
-        st.markdown("---")
         st.markdown("### About")
         st.markdown("""
         This tool uses fine-tuned **FinBERT** models to analyze financial news:
@@ -431,7 +421,7 @@ def main():
         # Fetch news once
         with st.spinner(f"Fetching news for {ticker}..."):
             articles = get_news_for_ticker(
-                ticker, api_key, limit=num_articles)
+                ticker, api_key, limit=50)
 
         if not articles:
             st.warning(f"No news articles found for {ticker}")
@@ -507,6 +497,42 @@ def main():
         st.header(f"Analysis Results for {ticker}")
 
         # ======================================================================
+        # OVERALL ASSESSMENT AND GAUGE CHART
+        # ======================================================================
+        assessment_col1, gauge_col2 = st.columns([1, 2])
+        
+        with assessment_col1:
+            # Overall Assessment
+            st.markdown("#### Overall Assessment")
+            
+            if overall['weighted_score'] > 0.3:
+                st.success(f"**Strong Positive Sentiment**")
+                st.markdown(
+                    f"Score: **{overall['weighted_score']:.3f}**. "
+                    f"{overall['avg_positive']:.0%} positive headlines."
+                )
+            elif overall['weighted_score'] > 0.1:
+                st.info(f"**Slightly Positive Sentiment**")
+                st.markdown(f"Score: **{overall['weighted_score']:.3f}**")
+            elif overall['weighted_score'] > -0.1:
+                st.info(f"**Neutral Sentiment**")
+                st.markdown(f"Score: **{overall['weighted_score']:.3f}**")
+            elif overall['weighted_score'] > -0.3:
+                st.warning(f"**Slightly Negative Sentiment**")
+                st.markdown(f"Score: **{overall['weighted_score']:.3f}**")
+            else:
+                st.error(f"**Strong Negative Sentiment**")
+                st.markdown(
+                    f"Score: **{overall['weighted_score']:.3f}**. "
+                    f"{overall['avg_negative']:.0%} negative headlines."
+                )
+        
+        with gauge_col2:
+            # Overall sentiment gauge chart
+            gauge_fig = create_sentiment_gauge(overall['weighted_score'])
+            st.plotly_chart(gauge_fig, use_container_width=True)
+
+        # ======================================================================
         # SIDE BY SIDE RESULTS
         # ======================================================================
         
@@ -548,9 +574,6 @@ def main():
                 )
 
             # Visualizations
-            gauge_fig = create_sentiment_gauge(overall['weighted_score'])
-            st.plotly_chart(gauge_fig, use_container_width=True)
-
             dist_fig = create_probability_distribution(
                 overall['avg_negative'],
                 overall['avg_neutral'],
@@ -565,31 +588,6 @@ def main():
                 st.markdown(
                     f"- <span style='background-color: {color}; color: white; padding: 2px 8px; border-radius: 4px; font-weight: bold;'>{sentiment}</span>: {count} ({sentiment_distribution[sentiment]:.0%})",
                     unsafe_allow_html=True
-                )
-
-            # Overall verdict
-            st.markdown("#### Overall Assessment")
-
-            if overall['weighted_score'] > 0.3:
-                st.success(f"**Strong Positive Sentiment**")
-                st.markdown(
-                    f"Score: **{overall['weighted_score']:.3f}**. "
-                    f"{overall['avg_positive']:.0%} positive headlines."
-                )
-            elif overall['weighted_score'] > 0.1:
-                st.info(f"**Slightly Positive Sentiment**")
-                st.markdown(f"Score: **{overall['weighted_score']:.3f}**")
-            elif overall['weighted_score'] > -0.1:
-                st.info(f"**Neutral Sentiment**")
-                st.markdown(f"Score: **{overall['weighted_score']:.3f}**")
-            elif overall['weighted_score'] > -0.3:
-                st.warning(f"**Slightly Negative Sentiment**")
-                st.markdown(f"Score: **{overall['weighted_score']:.3f}**")
-            else:
-                st.error(f"**Strong Negative Sentiment**")
-                st.markdown(
-                    f"Score: **{overall['weighted_score']:.3f}**. "
-                    f"{overall['avg_negative']:.0%} negative headlines."
                 )
 
             # Download option
