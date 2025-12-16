@@ -371,11 +371,12 @@ def main():
         - **Sentiment** (Positive / Neutral / Negative)
         - **Aspect** (Corporate / Economy / Market / Stock)
         
-        **Group Members:**
+        **App Authored By:**
+        Suha Memon
+        
+        Utilizing Huggingface Models by:
         - Suha Memon
         - Nick Cirillo
-        - Kalen Truong
-        - Bruce Zhang
         """)
 
     # Main content
