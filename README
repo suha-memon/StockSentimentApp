@@ -1,29 +1,109 @@
 
+﻿# Stock Sentiment Analyzer
 
-## Project Setup
+An interactive Streamlit app that uses a fine-tuned FinBERT model to analyze news sentiment for any stock ticker. It fetches recent news from the Alpha Vantage API and scores headlines as Positive, Neutral, or Negative.
+
+## Requirements
+
+- Python 3.9+ (recommended)
+- `pip`
+- An Alpha Vantage API key (free): https://www.alphavantage.co/support/#api-key
+- Internet access (to download the Hugging Face model `suha-memon/finbert-stock-sentiment` and call the Alpha Vantage API)
+
+## Setup
+
+From the project root:
 
 ```bash
 cd stock-sentiment-app
 ```
 
-### Create a virtual environment
+### Create and activate a virtual environment
+
+macOS / Linux:
+
 ```bash
 python -m venv venv
-```
-
-### Activate the virtual environment
-```bash
 source venv/bin/activate
 ```
 
-## Project Structure
-```bash
-stock-sentiment-app/
-├── app.py                          # Your Streamlit app
-├── finbert_final_for_deployment/   # Your model folder (from Colab)
-│   ├── config.json
-│   ├── pytorch_model.bin
-│   ├── tokenizer_config.json
-│   └── vocab.txt
-└── requirements.txt                # For deployment later
+Windows (PowerShell):
+
+```powershell
+python -m venv venv
+venv\Scripts\Activate.ps1
 ```
+
+### Install dependencies
+
+```bash
+pip install --upgrade pip
+pip install -r requirements.txt
+```
+
+This will install `streamlit`, `transformers`, `torch`, `pandas`, `plotly`, and other required packages.
+
+## Running the app
+
+From the activated virtual environment in the project root:
+
+```bash
+streamlit run app.py
+```
+
+Streamlit will print a URL in the terminal, typically:
+
+```text
+Local URL: http://localhost:8501
+```
+
+Open that URL in your browser to use the app.
+
+## Using the app
+
+1. In the sidebar, paste your Alpha Vantage API key.
+2. Choose how many news articles to analyze.
+3. Enter a stock ticker (e.g., `AAPL`, `TSLA`, `MSFT`) and click **Analyze**.
+4. View:
+   - Overall sentiment score and distribution (left side)
+   - Aspect classification results (right side)
+   - Visualizations (gauge + probability bar chart)
+   - Per‑headline sentiment and aspect tables
+   - Option to download results as CSV
+   - **Raw JSON data** (expand the "Raw Data (JSON)" section at the bottom)
+
+## Testing Functions & Viewing Raw Results
+
+### Option 1: View Raw Results in the UI
+
+After clicking **Analyze** in the Streamlit app, scroll down to the **"Raw Data (JSON)"** section. Expand the sections to see:
+- Raw sentiment results (overall + individual)
+- Raw aspect classification results
+- Raw articles from the Alpha Vantage API
+
+### Option 2: Test Functions Directly (Command Line)
+
+Run the test script to test functions and see raw JSON output without the UI:
+
+```bash
+# Test without API (uses sample headlines)
+python test_functions.py
+
+# Test with API (requires your Alpha Vantage API key)
+python test_functions.py YOUR_API_KEY
+```
+
+The test script will:
+- Test sentiment analysis on sample headlines
+- Test aspect classification on sample headlines
+- Test the Alpha Vantage API (if API key provided)
+- Print all results as formatted JSON
+- Run a full integration test combining all functions
+
+## Model details
+
+The app automatically downloads the fine-tuned FinBERT model from Hugging Face:
+
+- Model: `suha-memon/finbert-stock-sentiment`
+
+You do **not** need to manually place model files in the repo; they are downloaded on first run.
